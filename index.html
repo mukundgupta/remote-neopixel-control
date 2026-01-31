@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      #touchArea {
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: #eee;
+        margin: 50px auto;
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="touchArea"></div>
+
+    <script>
+      const NUM_LEDS = 16;
+      const area = document.getElementById("touchArea");
+
+      function handleInteraction(clientX, clientY) {
+        const rect = area.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const dx = clientX - cx;
+        const dy = cy - clientY; // invert Y for math coordinates
+
+        // angle in degrees (0–360), 0 at right
+        let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        angle = (angle + 360) % 360;
+
+        // rotate so 0 is at top
+        angle = (angle - 90 + 360) % 360;
+
+        // map to LED index
+        const index = Math.floor(angle / (360 / NUM_LEDS));
+
+        send(index);
+      }
+
+      function send(index) {
+        fetch(`http://192.168.4.1/set?led=${index}`).catch(() => {});
+      }
+
+      // mouse
+      area.addEventListener("mousedown", (e) => {
+        handleInteraction(e.clientX, e.clientY);
+      });
+
+      // touch
+      area.addEventListener("touchstart", (e) => {
+        const t = e.touches[0];
+        handleInteraction(t.clientX, t.clientY);
+      });
+
+      area.addEventListener("touchmove", (e) => {
+        const t = e.touches[0];
+        handleInteraction(t.clientX, t.clientY);
+      });
+    </script>
+  </body>
+</html>
